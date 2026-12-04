@@ -39,7 +39,8 @@ bool hbs::IsIntegratedCircuitFile(const std::string &file){
 }
 void hbs::DrawIntegratedCircuit(LoopData &ld){
   auto &editor=ld.CurrentIntegratedCircuit();editor.SyncObservation();
-  int offset=ComponentDockWidth(ld.screen),width=std::max(1,ld.screen.pic->buffer.width-2*offset),height=ld.screen.pic->buffer.height;editor.width=width;editor.height=height;
+  const int buffer_width=static_cast<int>(ld.screen.pic->buffer.width);
+  int offset=ComponentDockWidth(ld.screen),width=std::max(1,buffer_width-2*offset),height=ld.screen.pic->buffer.height;editor.width=width;editor.height=height;
   if(ld.screen.search_panel)ld.integrated_pixels.clear();
   if(!ld.integrated_image || ld.integrated_image->width!=width || ld.integrated_image->height!=height){ld.integrated_image.reset(new silicon::Image(width,height));ld.integrated_pixels.clear();}
   editor.Render(*ld.integrated_image);

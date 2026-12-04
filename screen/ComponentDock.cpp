@@ -26,7 +26,12 @@ std::vector<size_t> Matches(const LoopData &ld){
 }
 }
 
-int hbs::ComponentDockWidth(const Screen &screen){return std::max(1,std::min(screen.pic->buffer.width/3,std::clamp(screen.pic->buffer.width/12,72,112)));}
+int hbs::ComponentDockWidth(const Screen &screen){
+  using Dimension=decltype(screen.pic->buffer.width);
+  const Dimension width=screen.pic->buffer.width;
+  const Dimension preferred=std::clamp<Dimension>(width/12,72,112);
+  return static_cast<int>(std::max<Dimension>(1,std::min(width/3,preferred)));
+}
 int hbs::ComponentDockSlotAt(const Screen &screen,t_bunny_position p){
   int width=ComponentDockWidth(screen),side=p.x>=screen.pic->buffer.width-width?1:0;
   int x=p.x-(side?screen.pic->buffer.width-width:0),row=RowHeight(screen.pic->buffer.height);
@@ -190,7 +195,8 @@ void hbs::RenderComponentDock(silicon::Image &image,const bcad::ComponentDock &d
   }
 }
 void hbs::DrawComponentDocks(LoopData &ld){
-  if(!ld.HasDocument())return;int width=ComponentDockWidth(ld.screen),height=ld.screen.pic->buffer.height;
+  if(!ld.HasDocument())return;
+  int width=ComponentDockWidth(ld.screen),height=ld.screen.pic->buffer.height;
   auto mouse=*bunny_get_mouse_position();int hover=ComponentDockSlotAt(ld.screen,mouse);
   for(int side=0;side<2;++side){silicon::Image image(width,height);RenderComponentDock(image,CurrentComponentDock(ld),side,ld.dock_pressed,hover,ld.dock_dragged);int offset=side?ld.screen.pic->buffer.width-width:0;
     for(int y=ShortcutBarHeight;y<height;++y)for(int x=0;x<width;++x)bunny_set_pixel(&ld.screen.pic->buffer,{x+offset,y},Native(image.pixels[size_t(y)*width+x]));

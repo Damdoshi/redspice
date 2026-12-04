@@ -8,7 +8,7 @@ Les tests suivants ont été exécutés avec AddressSanitizer et UndefinedBehavi
 | Hiérarchie, références, boîtiers et vues d'instance | 69 vérifications réussies. |
 | Adaptateur LibLapin à prototypes C stricts | 43 vérifications réussies. |
 | Buffers PCB/CI et simulation commune sur carte | 65 vérifications réussies. |
-| Barre commune, recherche et favoris persistants | 76 vérifications réussies. |
+| Barre commune, recherche et favoris persistants | 78 vérifications réussies. |
 | CPU W65C02S ciblé | 644484 vérifications réussies. |
 | Corpus de bus W65C02S | 129536 cas réussis, aucun échec. |
 | Prototypage / routage local | 11908 / 1136 vérifications réussies. |
@@ -51,3 +51,7 @@ La vraie LibLapin n'est pas installée dans cet environnement. La compilation co
 Le modèle analogique n'a pas été comparé à des mesures physiques ou à un simulateur SPICE externe. Les composants PCB historiques conservent leurs modèles logiques ; la résolution analogique commune concerne les CI personnalisés et leurs connexions.
 
 Le cadrage initial des CI tient compte des colonnes de favoris, et les libellés de la barre supérieure adaptent leur largeur aux fenêtres étroites. La compilation par défaut conserve un seul exécutable `bcad`, produit à partir des objets séparés ; une seconde invocation sans modification ne recompile pas les sources.
+
+## Dimensions des buffers LibLapin
+
+Le substitut de test emploie maintenant `ssize_t` pour la largeur et la hauteur des buffers, comme dans la version de LibLapin ayant révélé le problème. La régression `clamp(ssize_t, int, int)` a été reproduite avant correction ; le rendu CI contenait aussi un appel `max(int, ssize_t)` incompatible. Les deux calculs sont corrigés. Les tests vérifient également une largeur supérieure à la plage de `int` et un buffer de largeur 1, pour conserver des boutons bornés sans troncature prématurée.

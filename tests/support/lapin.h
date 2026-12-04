@@ -6,13 +6,15 @@
 #include <cmath>
 #include <cstdlib>
 #include <iostream>
+#include <sys/types.h>
 struct t_bunny_position { int x, y; };
 using t_bunny_size = t_bunny_position;
 struct t_bunny_accurate_position { double x, y; };
 using t_bunny_accurate_size = t_bunny_accurate_position;
 inline t_bunny_accurate_position operator+(t_bunny_accurate_position a, t_bunny_accurate_position b) { return {a.x+b.x,a.y+b.y}; }
 inline t_bunny_accurate_position operator-(t_bunny_accurate_position a, t_bunny_accurate_position b) { return {a.x-b.x,a.y-b.y}; }
-struct t_bunny_buffer { int width, height; };
+// LibLapin stores buffer dimensions in ssize_t, independently of pixel positions.
+struct t_bunny_buffer { ssize_t width, height; };
 struct t_bunny_picture { t_bunny_buffer buffer; t_bunny_position position; };
 struct t_bunny_window { t_bunny_buffer buffer; };
 using t_bunny_window_style = int;

@@ -5,6 +5,7 @@
 #include <filesystem>
 #include <fstream>
 #include <iostream>
+#include <limits>
 #include <stdexcept>
 #include <unistd.h>
 extern "C" {
@@ -25,7 +26,12 @@ struct Board:hbs::Circuit {
 void Put(const std::filesystem::path &path,const std::string &text){std::ofstream stream(path);stream<<text;stream.close();Check(bool(stream),"fixture written");}
 void Key(LoopData &ld,t_bunny_keysym key){bcad_screen_key(GO_DOWN,key,&ld);bcad_screen_key(GO_UP,key,&ld);}
 void Click(LoopData &ld,t_bunny_position point,bool control=false){bunny_test_mouse=point;bunny_test_keys[BKS_LCONTROL]=control;bcad_screen_click(GO_DOWN,BMB_LEFT,&ld);bcad_screen_click(GO_UP,BMB_LEFT,&ld);bunny_test_keys[BKS_LCONTROL]=false;}
-t_bunny_position Slot(LoopData &ld,int slot){int width=hbs::ComponentDockWidth(ld.screen);int row=std::clamp((ld.screen.pic->buffer.height-100)/10,24,64);return {slot<10?width/2:ld.screen.pic->buffer.width-width/2,80+slot%10*row+row/2};}
+t_bunny_position Slot(LoopData &ld,int slot){
+  const int window_width=static_cast<int>(ld.screen.pic->buffer.width);
+  const int window_height=static_cast<int>(ld.screen.pic->buffer.height);
+  int width=hbs::ComponentDockWidth(ld.screen),row=std::clamp((window_height-100)/10,24,64);
+  return {slot<10?width/2:window_width-width/2,80+slot%10*row+row/2};
+}
 void Drag(LoopData &ld,int from,int to){auto a=Slot(ld,from),b=Slot(ld,to);bunny_test_mouse=a;bcad_screen_click(GO_DOWN,BMB_LEFT,&ld);bunny_test_mouse=b;bcad_screen_move(nullptr,&ld);bcad_screen_click(GO_UP,BMB_LEFT,&ld);}
 void Choose(LoopData &ld,const std::string &kind,const std::string &name,bool pin){
   if(!ld.screen.search_panel)Key(ld,BKS_F9);
@@ -49,6 +55,12 @@ int main(){namespace fs=std::filesystem;using namespace hbs;using bcad::DockEntr
     auto cell=chip;cell.SetPackage("");cell.Save((folder/"cell.rsi").string());
     {
       Timer timer;Board board(timer);board.Load((folder/"board.rs").string());Screen screen((folder/"board.rs").string());LoopData workspace(board,timer,screen);
+      const auto original_width=screen.pic->buffer.width;
+      screen.pic->buffer.width=std::numeric_limits<ssize_t>::max();
+      Check(ComponentDockWidth(screen)==112,"wide SDK dimensions stay bounded before conversion to UI coordinates");
+      screen.pic->buffer.width=1;
+      Check(ComponentDockWidth(screen)==1,"dock width stays valid for a tiny buffer");
+      screen.pic->buffer.width=original_width;
       Key(workspace,BKS_F2);Check(workspace.HasIntegratedCircuit(),"F2 creates a chipset");
       Key(workspace,BKS_F1);Check(!workspace.HasIntegratedCircuit() && workspace.documents.size()==3,"F1 creates a printed circuit");
       Check(workspace.SelectDocument(0),"return to original board");
